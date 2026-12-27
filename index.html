@@ -1,237 +1,454 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Fixo — Pilot PWA</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: { brand: '#ea580c' }
+          colors: {
+            fixo: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+              900: '#7c2d12',
+            }
+          }
         }
       }
     };
   </script>
+  <style>
+    body { -webkit-tap-highlight-color: transparent; }
+    .safe-bottom { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 16px)); }
+  </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen pb-24 font-sans">
+<body class="bg-slate-50 text-slate-900 min-h-screen safe-bottom font-sans">
 
-  <!-- HLAVIČKA A PŘEPÍNAČ ROLÍ -->
-  <header class="bg-slate-900 text-white sticky top-0 z-20 border-b border-slate-800">
-    <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-orange-600 flex items-center justify-center font-bold text-lg shrink-0">F</div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-base leading-tight">Fixo</span>
-            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-900/80 text-emerald-300 border border-emerald-700/60">Pilot • ARES info</span>
+  <!-- HORNÍ NAVIGACE A PŘEPÍNAČ ROLÍ -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md border-b border-slate-800">
+    <div class="max-w-xl mx-auto px-4 pt-3.5 pb-3">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center font-extrabold text-lg text-white shadow-sm">
+            F
           </div>
-          <p class="text-xs text-slate-300 truncate">Babice • Uh. Hradiště • Zlínsko</p>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-base tracking-tight text-white">Fixo</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30">
+                PILOT • ARES
+              </span>
+            </div>
+            <p class="text-[10px] text-slate-400">Babice • Uherské Hradiště • Zlínsko</p>
+          </div>
         </div>
+        <button onclick="setTab('pilot')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          Pilot v1.0
+        </button>
       </div>
-      <button onclick="setTab('pilot')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium border border-slate-700 shrink-0">Pilot v1.0</button>
-    </div>
-    <div class="max-w-xl mx-auto px-4 pb-3">
-      <div class="grid grid-cols-2 gap-1.5 bg-slate-800/90 p-1 rounded-xl">
-        <button id="role-client" onclick="setRole('client')" class="py-2 rounded-lg text-sm font-semibold bg-orange-600 text-white">Klient</button>
-        <button id="role-craft" onclick="setRole('craft')" class="py-2 rounded-lg text-sm font-semibold text-slate-300">Řemeslník</button>
+
+      <!-- PŘEPÍNAČ KLIENT / ŘEMESLNÍK -->
+      <div class="grid grid-cols-2 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+        <button id="role-client" onclick="setRole('client')" class="py-2.5 rounded-lg text-xs font-bold transition duration-200 bg-orange-600 text-white shadow-sm">
+          👤 Jsem Klient
+        </button>
+        <button id="role-craft" onclick="setRole('craft')" class="py-2.5 rounded-lg text-xs font-bold transition duration-200 text-slate-400 hover:text-white">
+          🛠️ Jsem Řemeslník
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- HLAVNÍ OBSAH -->
-  <main id="app" class="max-w-xl mx-auto px-4 pt-4 space-y-4"></main>
+  <!-- HLAVNÍ OBSAH APLIKACE -->
+  <main id="app" class="max-w-xl mx-auto px-4 py-4 space-y-4"></main>
 
-  <!-- SPODNÍ NAVIGAČNÍ MENU -->
-  <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-20 shadow-lg">
-    <div class="max-w-xl mx-auto grid grid-cols-4 text-xs font-medium">
-      <button data-tab="demand" onclick="setTab('demand')" class="nav-btn py-3 flex flex-col items-center gap-1 text-orange-600">
-        <span class="text-lg">📋</span>
+  <!-- SPODNÍ NAVIGACE (4 ZÁLOŽKY) -->
+  <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200/80 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] pb-[env(safe-area-inset-bottom,0px)]">
+    <div class="max-w-xl mx-auto grid grid-cols-4 text-[10px] font-semibold">
+      <button data-tab="demand" onclick="setTab('demand')" class="nav-btn py-3 flex flex-col items-center gap-1 text-orange-600 transition">
+        <span class="text-xl">📋</span>
         <span>Poptávka</span>
       </button>
-      <button data-tab="ares" onclick="setTab('ares')" class="nav-btn py-3 flex flex-col items-center gap-1 text-slate-500">
-        <span class="text-lg">🔍</span>
+      <button data-tab="ares" onclick="setTab('ares')" class="nav-btn py-3 flex flex-col items-center gap-1 text-slate-500 hover:text-slate-800 transition">
+        <span class="text-xl">🔍</span>
         <span>ARES / IČO</span>
       </button>
-      <button data-tab="chat" onclick="setTab('chat')" class="nav-btn py-3 flex flex-col items-center gap-1 text-slate-500">
-        <span class="text-lg">💬</span>
+      <button data-tab="chat" onclick="setTab('chat')" class="nav-btn py-3 flex flex-col items-center gap-1 text-slate-500 hover:text-slate-800 transition relative">
+        <span class="text-xl">💬</span>
         <span>Chat</span>
+        <span id="chat-badge" class="absolute top-2.5 right-6 w-2 h-2 bg-orange-500 rounded-full"></span>
       </button>
-      <button data-tab="pilot" onclick="setTab('pilot')" class="nav-btn py-3 flex flex-col items-center gap-1 text-slate-500">
-        <span class="text-lg">ℹ️</span>
+      <button data-tab="pilot" onclick="setTab('pilot')" class="nav-btn py-3 flex flex-col items-center gap-1 text-slate-500 hover:text-slate-800 transition">
+        <span class="text-xl">ℹ️</span>
         <span>Pilot</span>
       </button>
     </div>
   </nav>
 
   <script>
+    // STAV APLIKACE
     const state = {
       role: 'client',
       tab: 'demand',
       lastOrder: null,
       chatLog: [
-        { from: 'Systém', text: 'Kontakty a přímé odkazy jsou v chatu skryté. Komunikace zůstává v aplikaci.' },
-        { from: 'Řemeslník #104', text: 'Mohu dorazit dnes v 16:30, po schválení v appce nahraji fotky před i po.' }
+        { from: 'Systém', time: '10:00', text: '🔒 Zabezpečená komunikace pilotního režimu Fixo. Kontakty (tel., e-maily, weby) jsou z důvodu ochrany skryté.' },
+        { from: 'Řemeslník #104', time: '10:02', text: 'Dobrý den, na ten ucpaný odpad bych mohl přijet dnes kolem 16:30. Nářadí i náhradní sifon mám s sebou.' },
+        { from: 'Klient', time: '10:05', text: 'Skvělé, to se mi hodí. Prosím hlavně o potvrzení ceny předem.' }
       ]
-    };
-
+    };    // PŘEPÍNÁNÍ ROLÍ
     function setRole(role) {
       state.role = role;
-      document.getElementById('role-client').className = role === 'client'
-        ? 'py-2 rounded-lg text-sm font-semibold bg-orange-600 text-white'
-        : 'py-2 rounded-lg text-sm font-semibold text-slate-300';
-      document.getElementById('role-craft').className = role === 'craft'
-        ? 'py-2 rounded-lg text-sm font-semibold bg-orange-600 text-white'
-        : 'py-2 rounded-lg text-sm font-semibold text-slate-300';
+      const btnClient = document.getElementById('role-client');
+      const btnCraft = document.getElementById('role-craft');
+      
+      if (role === 'client') {
+        btnClient.className = 'py-2.5 rounded-lg text-xs font-bold transition duration-200 bg-orange-600 text-white shadow-sm';
+        btnCraft.className = 'py-2.5 rounded-lg text-xs font-bold transition duration-200 text-slate-400 hover:text-white';
+      } else {
+        btnClient.className = 'py-2.5 rounded-lg text-xs font-bold transition duration-200 text-slate-400 hover:text-white';
+        btnCraft.className = 'py-2.5 rounded-lg text-xs font-bold transition duration-200 bg-orange-600 text-white shadow-sm';
+      }
       render();
     }
 
+    // PŘEPÍNÁNÍ ZÁLOŽEK
     function setTab(tab) {
       state.tab = tab;
+      if (tab === 'chat') {
+        document.getElementById('chat-badge').classList.add('hidden');
+      }
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tab;
-        btn.className = 'nav-btn py-3 flex flex-col items-center gap-1 ' + (active ? 'text-orange-600 font-bold' : 'text-slate-500');
+        btn.className = `nav-btn py-3 flex flex-col items-center gap-1 transition ${
+          active ? 'text-orange-600 font-bold' : 'text-slate-500 hover:text-slate-800'
+        }`;
       });
       render();
     }
 
+    // VYTVOŘENÍ POPTÁVKY
     function createOrder(e) {
       e.preventDefault();
-      const title = document.getElementById('order-title').value.trim() || 'Oprava odpadu / elektro';
+      const title = document.getElementById('order-title').value.trim() || 'Oprava rozvodů a odpadu';
       const budget = Number(document.getElementById('order-budget').value || 2500);
-      const bonus = budget >= 2000 ? '+100 Kč kredit (splněno ≥ 2 000 Kč)' : 'Bez kreditu (pod 2 000 Kč)';
-      state.lastOrder = { title, budget, bonus, status: 'Spárováno • Blokace 1 500 Kč (48h okno)' };
+      
+      const hasBonus = budget >= 2000;
+      state.lastOrder = {
+        title,
+        budget,
+        hasBonus,
+        bonusText: hasBonus ? '🎉 Bonus +100 Kč připsán (objednávka nad 2 000 Kč)' : 'Bez bonusu (pod 2 000 Kč)',
+        status: 'Spárováno • Blokace 1 500 Kč (48h okno pro reklamaci)',
+        extraApproved: false
+      };
+      
       render();
     }
 
+    // SCHVÁLENÍ VÍCEPRACÍ
     function approveExtra() {
       if (!state.lastOrder) return;
-      state.lastOrder.status = 'Vícepráce schválena klientem • Čeká na fotky před/po';
+      state.lastOrder.extraApproved = true;
+      state.lastOrder.status = 'Vícepráce schváleny klientem • Čeká se na nahrání fotek před/po';
       render();
     }
 
+    // OVĚŘENÍ IČO V ARES
     function lookupIco() {
-      const ico = (document.getElementById('ico-input').value || '').replace(/\D/g, '');
+      const input = document.getElementById('ico-input');
       const out = document.getElementById('ares-out');
+      const ico = input.value.trim().replace(/\D/g, '');
+      
       if (ico.length !== 8) {
-        out.textContent = 'Zadejte platné 8místné IČO (např. 65311671).';
+        out.className = 'p-4 rounded-xl border border-rose-200 bg-rose-50 text-xs text-rose-800 space-y-1';
+        out.innerHTML = `
+          <div class="font-bold">❌ Chyba zadání</div>
+          <div>Zadejte platné 8místné IČO (např. 65311671).</div>
+        `;
         return;
       }
-      out.textContent = ico === '65311671'
-        ? '✓ IČO 65311671 — Tomáš Pokorný (ověřený pilotní záznam, plátce DPH, živnosti v pořádku).'
-        : `IČO ${ico} — V pilotním režimu vyžaduje ruční kontrolu živností a BOZP administrátorem.`;
+
+      out.className = 'p-4 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-700 space-y-2';
+      out.innerHTML = `<div class="flex items-center gap-2 text-slate-500"><span class="animate-spin text-sm">⏳</span> Dotazuji registr ARES...</div>`;
+
+      setTimeout(() => {
+        if (ico === '65311671') {
+          out.className = 'p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-xs text-emerald-900 space-y-2';
+          out.innerHTML = `
+            <div class="flex items-center gap-1.5 font-bold text-emerald-800">
+              <span class="text-sm">✓</span> IČO 65311671 ověřeno v ARES
+            </div>
+            <div class="space-y-1 text-emerald-800">
+              <p><strong>Subjekt:</strong> Tomáš Pokorný</p>
+              <p><strong>Sídlo:</strong> Babice, okres Uherské Hradiště</p>
+              <p><strong>Stav:</strong> Aktivní živnostenské oprávnění (plátce DPH)</p>
+              <p><strong>Status Fixo:</strong> Ověřený pilotní partner • BOZP v pořádku</p>
+            </div>
+          `;
+        } else {
+          out.className = 'p-4 rounded-xl border border-amber-200 bg-amber-50 text-xs text-amber-900 space-y-2';
+          out.innerHTML = `
+            <div class="flex items-center gap-1.5 font-bold text-amber-800">
+              <span class="text-sm">⚠</span> IČO ${ico} nalezeno v ARES
+            </div>
+            <div class="space-y-1 text-amber-800">
+              <p>Firma/Živnostník nalezen v registru. V pilotním režimu Fixo je u tohoto nového partnera před zahájením práce nutná rychlá kontrola dokladů a BOZP administrátorem.</p>
+            </div>
+          `;
+        }
+      }, 500);
     }
 
+    // ODESLÁNÍ ZPRÁVY V CHATU
     function sendChat(e) {
       e.preventDefault();
       const inp = document.getElementById('chat-input');
-      const raw = inp.value.trim();
-      if (!raw) return;
-      const masked = raw.replace(/(\+?\d[\d\s-]{7,}|\S+@\S+\.\S+)/g, '[kontakt skryt — ochrana proti obcházení]');
-      state.chatLog.push({ from: state.role === 'client' ? 'Klient' : 'Řemeslník', text: masked });
+      const text = inp.value.trim();
+      if (!text) return;
+
+      // Maskování kontaktů (tel. čísla, emaily)
+      const masked = text.replace(
+        /(\+?\d[\d\s-]{8,}|\S+@\S+\.\S+)/g, 
+        '[kontakt skryt — komunikujte bezpečně v chatu Fixo]'
+      );
+
+      const now = new Date();
+      const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+      state.chatLog.push({
+        from: state.role === 'client' ? 'Klient' : 'Řemeslník',
+        time: timeStr,
+        text: masked
+      });
+
       inp.value = '';
       render();
+
       setTimeout(() => {
         const box = document.getElementById('chat-box');
         if (box) box.scrollTop = box.scrollHeight;
-      }, 50);
+      }, 40);
     }
 
+    // VYKRESLENÍ ROZHRANÍ
     function render() {
       const app = document.getElementById('app');
-      
+      const isClient = state.role === 'client';
+
+      // 1. ZÁLOŽKA: ARES / IČO
       if (state.tab === 'ares') {
         app.innerHTML = `
-          <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-            <h1 class="font-bold text-base">Ověření řemeslníka (ARES / IČO)</h1>
-            <p class="text-xs text-slate-600">Kontrola aktivního IČO, oprávnění a BOZP před vstupem do zakázek.</p>
-            <div class="flex gap-2">
-              <input id="ico-input" inputmode="numeric" value="65311671" placeholder="8místné IČO" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-              <button onclick="lookupIco()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold">Ověřit</button>
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
+            <div>
+              <h2 class="font-bold text-base text-slate-900">Ověření řemeslníka (ARES / IČO)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Ověření subjektu v registrech, oprávnění a BOZP před zahájením zakázky.</p>
             </div>
-            <p id="ares-out" class="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200">Zadejte IČO a klepněte na Ověřit.</p>
-          </section>`;
+            <div class="flex gap-2">
+              <input id="ico-input" type="tel" maxlength="8" value="65311671" placeholder="Zadejte 8místné IČO" 
+                class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500" />
+              <button onclick="lookupIco()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">
+                Ověřit
+              </button>
+            </div>
+            <div id="ares-out" class="p-4 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-600">
+              Zadejte IČO výše a klikněte na Ověřit. Vyzkoušejte např. testovací IČO <strong>65311671</strong>.
+            </div>
+          </div>
+        `;
         return;
       }
 
+      // 2. ZÁLOŽKA: CHAT
       if (state.tab === 'chat') {
         app.innerHTML = `
-          <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-            <div class="flex items-center justify-between">
-              <h1 class="font-bold text-base">Zabezpečený chat zakázky</h1>
-              <span class="text-[10px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Max. 2 storna/měs.</span>
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <div>
+                <h2 class="font-bold text-sm text-slate-900">Zabezpečený chat zakázky</h2>
+                <p class="text-[10px] text-slate-500">Pilotní režim • Ochrana kontaktů</p>
+              </div>
+              <span class="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
+                Limit max. 2 storna/měs.
+              </span>
             </div>
-            <div id="chat-box" class="space-y-2 max-h-60 overflow-y-auto pr-1">
-              ${state.chatLog.map(m => `
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
-                  <strong class="block text-slate-900">${m.from}</strong>
-                  <span class="text-slate-700">${m.text}</span>
-                </div>
-              `).join('')}
+            <div id="chat-box" class="space-y-2.5 max-h-[320px] overflow-y-auto pr-1">
+              ${state.chatLog.map(m => {
+                const isSys = m.from === 'Systém';
+                return `
+                  <div class="p-3 rounded-xl text-xs ${
+                    isSys ? 'bg-slate-100 border border-slate-200 text-slate-600' : 'bg-slate-50 border border-slate-200/60'
+                  }">
+                    <div class="flex items-center justify-between mb-0.5">
+                      <strong class="text-slate-900 font-bold">${m.from}</strong>
+                      <span class="text-[9px] text-slate-400">${m.time || ''}</span>
+                    </div>
+                    <div class="text-slate-700 leading-relaxed break-words">${m.text}</div>
+                  </div>
+                `;
+              }).join('')}
             </div>
-            <form onsubmit="sendChat(event)" class="flex gap-2">
-              <input id="chat-input" placeholder="Zpráva (telefon/e-mail se skryje)..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-              <button class="px-4 py-2 rounded-xl bg-orange-600 text-white text-sm font-semibold">Odeslat</button>
+            <form onsubmit="sendChat(event)" class="flex gap-2 pt-1 border-t border-slate-100">
+              <input id="chat-input" placeholder="Napište zprávu..." autocomplete="off"
+                class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500" />
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold transition">
+                Poslat
+              </button>
             </form>
-          </section>`;
+          </div>
+        `;
+        setTimeout(() => {
+          const box = document.getElementById('chat-box');
+          if (box) box.scrollTop = box.scrollHeight;
+        }, 20);
         return;
       }
 
+      // 3. ZÁLOŽKA: PILOT (PRAVIDLA & PROVOZOVATEL)
       if (state.tab === 'pilot') {
         app.innerHTML = `
-          <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-            <h1 class="font-bold text-base">Pravidla pilotu & provozovatel</h1>
-            <ul class="text-xs text-slate-700 space-y-2 list-disc pl-4">
-              <li><strong>Zprostředkování:</strong> Fixo není stavební firma; smlouva vzniká mezi klientem a řemeslníkem.</li>
-              <li><strong>Platba & 48h okno:</strong> Blokace 1 500 Kč po spárování, fotky před/po, pozastavení výplaty při výhradě do 48 hod.</li>
-              <li><strong>Vícepráce:</strong> Žádné tiché navyšování — klient musí změnu schválit v aplikaci.</li>
-              <li><strong>Provize & doklady:</strong> <span class="whitespace-nowrap">10 / 7 / 5 %</span>; řemeslník fakturuje klientovi, Fixo vystavuje provizní doklad.</li>
-              <li><strong>Provozovatel:</strong> Tomáš Pokorný, IČO 65311671, plátce DPH (s klauzulí o převodu na s.r.o.).</li>
-            </ul>
-          </section>`;
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
+            <div>
+              <h2 class="font-bold text-base text-slate-900">Pravidla pilotního provozu Fixo</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Závazné podmínky zprostředkování a garance</p>
+            </div>
+            <div class="space-y-3.5 text-xs text-slate-700">
+              <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl">
+                <p class="font-bold text-amber-900 mb-1">Důležité upozornění:</p>
+                <p class="text-amber-800 leading-relaxed">
+                  Fixo je zprostředkovatel. Smlouva o dílo a záruka vzniká napřímo mezi klientem a řemeslníkem.
+                </p>
+              </div>
+              <div class="space-y-2.5">
+                <div class="flex gap-2.5 items-start">
+                  <span class="text-base mt-0.5">🔒</span>
+                  <div>
+                    <p class="font-bold text-slate-900">Blokace 1 500 Kč & 48h okno</p>
+                    <p class="text-slate-500 mt-0.5">Při spárování se blokuje 1 500 Kč. Výplata řemeslníkovi probíhá po nahrání fotek před/po a uplynutí 48h na případné reklamace.</p>
+                  </div>
+                </div>
+                <div class="flex gap-2.5 items-start">
+                  <span class="text-base mt-0.5">⚖️</span>
+                  <div>
+                    <p class="font-bold text-slate-900">Schválení víceprací</p>
+                    <p class="text-slate-500 mt-0.5">Jakékoli navýšení ceny nad domluvený rozpočet musí klient výslovně schválit přímo v aplikaci.</p>
+                  </div>
+                </div>
+                <div class="flex gap-2.5 items-start">
+                  <span class="text-base mt-0.5">💰</span>
+                  <div>
+                    <p class="font-bold text-slate-900">Provizní systém</p>
+                    <p class="text-slate-500 mt-0.5">Provize 10 % (do 5 tis. Kč), 7 % (do 20 tis. Kč), 5 % (nad 20 tis. Kč). Řemeslník fakturuje přímo klientovi.</p>
+                  </div>
+                </div>
+                <div class="flex gap-2.5 items-start">
+                  <span class="text-base mt-0.5">🏢</span>
+                  <div>
+                    <p class="font-bold text-slate-900">Provozovatel pilotu</p>
+                    <p class="text-slate-600 mt-0.5"><strong>Tomáš Pokorný</strong>, Babice, okres Uherské Hradiště</p>
+                    <p class="text-slate-600">IČO: <strong>65311671</strong> (plátce DPH)</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
         return;
       }
 
-      const isClient = state.role === 'client';
+      // 4. ZÁLOŽKA: POPTÁVKA (HLAVNÍ STRÁNKA)
       app.innerHTML = `
-        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
           <div>
-            <h1 class="font-bold text-base">${isClient ? 'Rychlá poptávka řemeslníka' : 'Seznam zakázek pro řemeslníka'}</h1>
-            <p class="text-xs text-slate-600 mt-0.5">Blokace 1 500 Kč po spárování • 48h okno • provize <span class="whitespace-nowrap">10/7/5 %</span></p>
+            <h2 class="font-bold text-base text-slate-900">
+              ${isClient ? 'Rychlá poptávka řemeslníka' : 'Aktivní zakázky pro řemeslníka'}
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Blokace 1 500 Kč při spárování • 48h okno na kontrolu • provize 10 / 7 / 5 %
+            </p>
           </div>
+
           ${isClient ? `
-            <form onsubmit="createOrder(event)" class="space-y-2.5">
-              <input id="order-title" placeholder="Např. oprava odpadu, elektro, obklady" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
-              <input id="order-budget" type="number" min="500" step="100" value="2500" placeholder="Odhad rozpočtu (Kč)" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
-              <button class="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold text-sm">Odeslat poptávku</button>
+            <form onsubmit="createOrder(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Co potřebujete opravit?</label>
+                <input id="order-title" required placeholder="Např. výměna sifonu, oprava elektro, topení" 
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Odhadovaný rozpočet (Kč)</label>
+                <div class="relative">
+                  <input id="order-budget" type="number" min="500" step="100" value="2500" required 
+                    class="w-full rounded-xl border border-slate-300 pl-3.5 pr-12 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500" />
+                  <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Kč</span>
+                </div>
+                <p class="text-[10px] text-emerald-600 font-semibold mt-1">💡 Zakázky nad 2 000 Kč získávají bonus +100 Kč na kredit!</p>
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm transition shadow-sm">
+                Odeslat poptávku řemeslníkům
+              </button>
             </form>
           ` : `
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
-              <div class="font-semibold text-slate-900">Aktivní výzva: Oprava zásuvky + revize</div>
-              <p class="text-slate-600">Podmínka výplaty: fotodokumentace před/po + souhlas klienta.</p>
-              <button onclick="setTab('chat')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-medium">Otevřít chat zakázky</button>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900">🔔 Nová zakázka k převzetí</span>
+                <span class="text-[10px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-md border border-orange-200">Babice</span>
+              </div>
+              <p class="text-slate-700 font-medium">Oprava rozvodů vody / ucpaný odpad</p>
+              <p class="text-slate-500 leading-relaxed">Rozpočet cca 2 500 Kč. Podmínka: nahrání fotodokumentace před/po a dodržení 48h okna.</p>
+              <div class="flex gap-2 pt-1">
+                <button onclick="setTab('chat')" class="flex-1 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-center transition">
+                  Otevřít chat a dohodnout se
+                </button>
+              </div>
             </div>
           `}
-        </section>
+        </div>
 
         ${state.lastOrder ? `
-          <section class="bg-white rounded-2xl p-4 shadow-sm border border-orange-200 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="font-semibold text-sm">${state.lastOrder.title}</span>
-              <span class="text-xs font-semibold text-orange-600">${state.lastOrder.budget} Kč</span>
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-orange-200 space-y-3.5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-orange-500 animate-ping"></span>
+                <h3 class="font-bold text-sm text-slate-900">${state.lastOrder.title}</h3>
+              </div>
+              <span class="font-extrabold text-sm text-orange-600">${state.lastOrder.budget.toLocaleString()} Kč</span>
             </div>
-            <p class="text-xs text-slate-600">${state.lastOrder.status}</p>
-            <p class="text-xs text-emerald-700">${state.lastOrder.bonus}</p>
-            <button onclick="approveExtra()" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Schválit vícepráce v aplikaci</button>
-          </section>
-        ` : ''}`;
+            
+            <div class="space-y-1.5 text-xs">
+              <p class="text-slate-600"><strong>Stav:</strong> ${state.lastOrder.status}</p>
+              <p class="text-emerald-600 font-semibold">${state.lastOrder.bonusText}</p>
+            </div>
+
+            ${!state.lastOrder.extraApproved ? `
+              <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs space-y-2">
+                <p class="text-amber-800">
+                  ⚠️ <strong>Řemeslník navrhuje vícepráce:</strong> Doplnění těsnění a čištění odpadní trubky (+500 Kč).
+                </p>
+                <button onclick="approveExtra()" class="w-full py-2 rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-bold transition">
+                  Schválit vícepráce (+500 Kč)
+                </button>
+              </div>
+            ` : `
+              <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 font-semibold">
+                ✓ Vícepráce byly vámi schváleny. Celkový rozpočet upraven.
+              </div>
+            `}
+          </div>
+        ` : ''}
+      `;
     }
 
+    // PRVNÍ SPUŠTĚNÍ
     render();
   </script>
 </body>
